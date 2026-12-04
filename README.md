@@ -1,9 +1,9 @@
 # ResQrush
 
 AI-assisted emergency plumbing assistance and plumber matching for Zimbabwe.
-Capstone project by Ivyne Tinotendaishe Gwasira, Uncommon.org.
 
-Live demo: [your Vercel link]
+
+Live demo: [https://res-qrush.vercel.app/]
 
 ## The problem
 
@@ -57,26 +57,6 @@ sent to the browser.
 - Plumbers can see a customer's contact details only while a job is active.
 - Users cannot change their own role or a plumber's verification status.
 - Secrets live in Supabase and Vercel settings, not in the code.
-
-## Changes from the original proposal
-
-- Coverage extended from Dzivarasekwa to cities and towns across Zimbabwe.
-- Google Maps pin selection added for locations.
-- Google Gemini used as the AI provider.
-- Pilot verification is manual, and ID documents are reviewed outside the app.
-
-## Known limitations
-
-- Plumbers cannot decline a job in the app.
-- No push notifications. Pages refresh periodically.
-- Verification and job completion are self-reported or admin-recorded.
-- No in-app ID upload and no payments.
-- Safety guidance wording [has / has not] been reviewed by a qualified plumber
-  and electrician: [names and dates].
-
-## Testing summary
-
-[Paste your results table from the final test, with screenshots.]
 
 ## Running locally
 
