@@ -1,70 +1,71 @@
-# Getting Started with Create React App
+# ResQrush
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+AI-assisted emergency plumbing assistance and plumber matching for Zimbabwe.
 
-## Available Scripts
 
-In the project directory, you can run:
+Live demo: [https://res-qrush.vercel.app/]
 
-### `npm start`
+## The problem
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+People with urgent plumbing problems (burst pipes, leaking pipes, blocked drains)
+struggle to find an available, trustworthy plumber, and often do not know what is
+safe to do while they wait.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## What it does
 
-### `npm test`
+- Users sign up, report a plumbing problem, pin the location on Google Maps, and
+  see reviewed safety guidance immediately.
+- An AI service classifies the description into one of four problem types and
+  flags possible electrical hazards. It never writes advice.
+- Users see approved plumbers for their area, contact them by call or WhatsApp,
+  and follow the request through Submitted, Plumber contacted, In progress,
+  Completed.
+- Plumbers register, choose the areas they serve, and manage assigned jobs.
+- An administrator manually verifies plumbers, records exactly which checks were
+  completed, and maintains the safety-guidance library.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Tech stack
 
-### `npm run build`
+React (Create React App), Tailwind CSS, Supabase (PostgreSQL, Auth, Row Level
+Security, Edge Functions), Google Maps JavaScript API, Google Gemini API, Vercel.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Architecture
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Browser (React) -> Supabase (database, auth, Row Level Security)
+Browser -> Edge Function `classify-request` -> Gemini API
+The Edge Function holds the AI key and the service-role key. Neither is ever
+sent to the browser.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Safety design
 
-### `npm run eject`
+- All emergency instructions come from a reviewed library stored in the database.
+  The AI only selects a category, so it cannot invent procedures.
+- The AI's output is restricted to a fixed format and is validated on the server.
+- Electrical warnings are also triggered by a keyword check that does not depend
+  on the AI.
+- If the database or the AI is unavailable, built-in safety guidance still shows.
+- The platform only displays verification checks that an administrator actually
+  recorded, and never claims a plumber is certified unless the qualification was
+  confirmed.
+- It does not promise response times or show arrival times.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Privacy and security
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- Row Level Security limits every table to the people allowed to see it.
+- Only the problem description is sent to the AI service. Names, phone numbers,
+  and coordinates are not.
+- Plumbers can see a customer's contact details only while a job is active.
+- Users cannot change their own role or a plumber's verification status.
+- Secrets live in Supabase and Vercel settings, not in the code.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Running locally
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+1. `npm install`
+2. Create `.env` with REACT_APP_SUPABASE_URL, REACT_APP_SUPABASE_ANON_KEY,
+   and REACT_APP_GOOGLE_MAPS_API_KEY.
+3. `npm start`
 
-## Learn More
+## Future work
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+More services, live dispatch, notifications, payments, ratings, in-app document
+upload, and a mobile app.
