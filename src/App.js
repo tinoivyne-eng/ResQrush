@@ -7,6 +7,7 @@ import Auth from './pages/Auth'
 import Report from './pages/Report'
 import RequestDetail from './pages/RequestDetail'
 import PlumberDashboard from './pages/PlumberDashboard'
+import PlumberJobs from './pages/PlumberJobs'
 import Admin from './pages/Admin'
 import AdminSafety from './pages/AdminSafety'
 
@@ -43,6 +44,10 @@ export default function App() {
           <Route
             path="/plumber"
             element={<ProtectedRoute><PlumberDashboard /></ProtectedRoute>}
+          />
+          <Route
+            path="/plumber/jobs"
+            element={<ProtectedRoute><PlumberJobs /></ProtectedRoute>}
           />
           <Route
             path="/admin"
