@@ -40,18 +40,23 @@ function Picker({ onChange }) {
   }
 
   return (
-    <div className="space-y-2">
-      <button type="button" onClick={useMyLocation}
-        className="rounded bg-blue-600 px-3 py-2 text-white">
+    <div className="space-y-3">
+      <button type="button" onClick={useMyLocation} className="btn-ghost">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+        </svg>
         Use my current location
       </button>
 
-      <div className="h-80 w-full overflow-hidden rounded border">
+      <div className="h-72 w-full overflow-hidden rounded-2xl border border-gray-300/60 sm:h-80">
         <Map
           defaultCenter={pos || DEFAULT_CENTER}
           center={pos || undefined}
           defaultZoom={12}
           mapId="DEMO_MAP_ID"
+          colorScheme="DARK"
           gestureHandling="greedy"
           restriction={{ latLngBounds: ZIMBABWE_BOUNDS, strictBounds: true }}
           onClick={(e) => e.detail.latLng && update(e.detail.latLng.lat, e.detail.latLng.lng)}
@@ -67,7 +72,7 @@ function Picker({ onChange }) {
       </div>
 
       <p className="text-sm text-gray-600">
-        {pos ? address || 'Location set' : 'Tap the map to mark where the problem is.'}
+        {pos ? address || 'Location set. You can drag the pin to adjust it.' : 'Tap the map to mark where the problem is.'}
       </p>
     </div>
   )

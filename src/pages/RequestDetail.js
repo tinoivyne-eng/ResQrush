@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { STATUS_STEPS, statusLabel } from '../lib/status'
+import { STATUS_STEPS, statusChip, statusLabel } from '../lib/status'
 import { toTel, toWhatsAppNumber } from '../lib/phone'
 import SafetyGuidance from '../components/SafetyGuidance'
 
@@ -14,7 +14,7 @@ const SELECT =
 const AVAILABILITY = {
   available: { text: 'Available', cls: 'bg-green-100 text-green-900' },
   busy: { text: 'Busy', cls: 'bg-yellow-100 text-yellow-900' },
-  unavailable: { text: 'Unavailable', cls: 'bg-gray-200 text-gray-700' },
+  unavailable: { text: 'Unavailable', cls: 'bg-gray-100 text-gray-700' },
 }
 
 function StatusTracker({ status }) {
@@ -23,13 +23,13 @@ function StatusTracker({ status }) {
   }
   const current = STATUS_STEPS.indexOf(status)
   return (
-    <ol className="flex items-start gap-1">
+    <ol className="grid grid-cols-4 gap-2">
       {STATUS_STEPS.map((s, i) => (
-        <li key={s} className="flex-1 text-center">
-          <div className={`mx-auto mb-1 h-2 rounded-full ${i <= current ? 'bg-blue-600' : 'bg-gray-200'}`} />
-          <span className={`text-xs ${i === current ? 'font-semibold' : 'text-gray-500'}`}>
+        <li key={s}>
+          <div className={`h-1.5 rounded-full ${i <= current ? 'bg-signal' : 'bg-gray-200'}`} />
+          <p className={`mt-2 text-xs leading-tight ${i === current ? 'font-semibold text-gray-900' : 'text-gray-500'}`}>
             {statusLabel(s)}
-          </span>
+          </p>
         </li>
       ))}
     </ol>
@@ -39,12 +39,8 @@ function StatusTracker({ status }) {
 function ContactButtons({ phone, whatsapp, message, onUse }) {
   const waNumber = toWhatsAppNumber(whatsapp || phone)
   return (
-    <div className="flex flex-wrap gap-2 pt-1">
-      <a
-        href={`tel:${toTel(phone)}`}
-        onClick={onUse}
-        className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
-      >
+    <div className="flex flex-wrap gap-2">
+      <a href={`tel:${toTel(phone)}`} onClick={onUse} className="btn-primary !py-2.5">
         Call
       </a>
       {waNumber && (
@@ -53,7 +49,7 @@ function ContactButtons({ phone, whatsapp, message, onUse }) {
           target="_blank"
           rel="noreferrer"
           onClick={onUse}
-          className="rounded-xl border border-green-600 px-4 py-2 text-sm font-semibold text-green-800"
+          className="btn-ghost !py-2.5"
         >
           WhatsApp
         </a>
@@ -76,24 +72,26 @@ function PlumberCard({ p, request, mapsLink, isAssigned, onContact }) {
     (mapsLink ? `\nLocation: ${mapsLink}` : '')
 
   return (
-    <li className={`space-y-2 rounded-xl border bg-white p-4 ${isAssigned ? 'border-blue-600' : ''}`}>
+    <li className={`card space-y-3 !p-4 ${isAssigned ? '!border-signal' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="font-semibold">{p.business_name || 'Plumber'}</h3>
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${av.cls}`}>{av.text}</span>
+        <h3 className="font-display text-base font-bold">{p.business_name || 'Plumber'}</h3>
+        <span className={`chip ${av.cls}`}>{av.text}</span>
       </div>
 
-      {isAssigned && (
-        <p className="text-sm font-medium text-blue-700">You contacted this plumber</p>
-      )}
+      {isAssigned && <p className="text-sm font-semibold text-blue-700">You contacted this plumber</p>}
       {p.distance_km != null && (
         <p className="text-sm text-gray-600">About {p.distance_km.toFixed(1)} km from the pinned location</p>
       )}
-      {p.bio && <p className="text-sm">{p.bio}</p>}
+      {p.bio && <p className="text-sm leading-relaxed">{p.bio}</p>}
 
       {checks.length > 0 ? (
-        <p className="text-xs text-gray-600">Checked by ResQrush: {checks.join(' · ')}</p>
+        <ul className="flex flex-wrap gap-1.5">
+          {checks.map((c) => (
+            <li key={c} className="chip bg-green-100 text-green-900">{c}</li>
+          ))}
+        </ul>
       ) : (
-        <p className="text-xs text-gray-600">Approved for the pilot.</p>
+        <p className="text-xs text-gray-500">Approved for the pilot.</p>
       )}
 
       <ContactButtons
@@ -104,10 +102,7 @@ function PlumberCard({ p, request, mapsLink, isAssigned, onContact }) {
       />
 
       {!isAssigned && (
-        <button
-          onClick={() => onContact(p.id)}
-          className="text-sm text-blue-700 underline"
-        >
+        <button onClick={() => onContact(p.id)} className="text-sm text-blue-700 underline">
           I contacted this plumber
         </button>
       )}
@@ -192,14 +187,14 @@ export default function RequestDetail() {
     else loadRequest(true)
   }
 
-  if (loading) return <p className="p-6">Loading…</p>
+  if (loading) return <p className="text-gray-600">Loading…</p>
 
   if (!request) {
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <div className="space-y-3">
         <p>{error || 'Request not found.'}</p>
-        <Link to="/report" className="mt-3 inline-block text-blue-700 underline">Back</Link>
-      </main>
+        <Link to="/report" className="text-blue-700 underline">Back</Link>
+      </div>
     )
   }
 
@@ -219,110 +214,130 @@ export default function RequestDetail() {
 
   const assignedNote = {
     contacted:
-      'You contacted this plumber. Waiting for them to start the job. We cannot promise a response time or show an arrival time. If you do not hear back, you can contact another plumber below.',
+      'You contacted this plumber. Waiting for them to start the job. We cannot promise a response time or show an arrival time. If you do not hear back, you can contact another plumber.',
     in_progress: 'The plumber has started this job.',
     completed: 'The plumber marked this job as completed.',
   }[request.status]
 
   return (
-    <main className="mx-auto max-w-2xl space-y-5 p-5 pb-24">
-      <Link to="/report" className="text-sm text-blue-700 underline">← Back</Link>
+    <div className="space-y-6">
+      <Link to="/report" className="text-sm text-blue-700 underline">← Back to reports</Link>
 
-      <div className="space-y-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Your request</h1>
-          <p className="text-xs text-gray-500">
-            Sent {new Date(request.created_at).toLocaleString()} · Last updated{' '}
-            {new Date(request.updated_at).toLocaleString()}
-          </p>
+      <section className="card">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="font-display text-3xl font-bold">Your request</h1>
+            <p className="mt-1 text-xs text-gray-500">
+              Sent {new Date(request.created_at).toLocaleString()} · Updated{' '}
+              {new Date(request.updated_at).toLocaleString()}
+            </p>
+          </div>
+          <span className={`chip ${statusChip(request.status)}`}>{statusLabel(request.status)}</span>
         </div>
-        <StatusTracker status={request.status} />
-      </div>
+        <div className="mt-5">
+          <StatusTracker status={request.status} />
+        </div>
+      </section>
 
       {a && request.status !== 'cancelled' && (
-        <section className="space-y-2 rounded-xl border border-blue-600 bg-white p-4">
-          <h2 className="font-semibold">Your plumber: {a.business_name || 'Plumber'}</h2>
-          {assignedNote && <p className="text-sm text-gray-700">{assignedNote}</p>}
+        <section className="card space-y-3 !border-signal">
+          <h2 className="card-title">Your plumber: {a.business_name || 'Plumber'}</h2>
+          {assignedNote && <p className="text-sm leading-relaxed text-gray-700">{assignedNote}</p>}
           {request.status !== 'completed' && (
             <ContactButtons phone={a.phone} whatsapp={a.whatsapp} message={plumberMessage} onUse={() => {}} />
           )}
         </section>
       )}
 
-      <div className="space-y-2">
-        <SafetyGuidance
-          problemTypeId={request.problem_type_id || request.reported_problem_type_id}
-          electrical={request.electrical_hazard_flag}
-          description={request.description}
-        />
-        <p className="text-xs text-gray-500">
-          {request.ai_used
-            ? 'These steps were picked from our reviewed safety library with help from an AI service. The AI does not diagnose the problem or write the advice.'
-            : 'These steps come from our reviewed safety library.'}
-        </p>
-      </div>
-
-      <div className="space-y-2 rounded-xl border bg-white p-4">
-        <p>{request.description}</p>
-        <p className="text-sm text-gray-600">
-          Area: {request.areas?.name}
-          {request.areas?.city !== request.areas?.name ? `, ${request.areas?.city}` : ''}
-        </p>
-        {request.address_details && (
-          <p className="text-sm text-gray-600">Address details: {request.address_details}</p>
-        )}
-        {request.formatted_address && (
-          <p className="text-sm text-gray-600">Pinned: {request.formatted_address}</p>
-        )}
-        {mapsLink && (
-          <a href={mapsLink} target="_blank" rel="noreferrer" className="text-sm text-blue-700 underline">
-            Open pinned location in Google Maps
-          </a>
-        )}
-        <p className="text-sm text-gray-600">Problem type: {problemName || 'Not set'}</p>
-      </div>
-
-      {canPick && (
-        <section>
-          <h2 className="mb-2 text-lg font-semibold">Plumbers you can contact</h2>
-          {plumbersLoading && <p className="text-sm text-gray-600">Looking for plumbers…</p>}
-          {plumbersError && (
-            <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
-              Could not load plumbers: {plumbersError}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="space-y-6">
+          <div className="space-y-3">
+            <SafetyGuidance
+              problemTypeId={request.problem_type_id || request.reported_problem_type_id}
+              electrical={request.electrical_hazard_flag}
+              description={request.description}
+            />
+            <p className="text-xs leading-relaxed text-gray-500">
+              {request.ai_used
+                ? 'These steps were picked from our reviewed safety library with help from an AI service. The AI does not diagnose the problem or write the advice.'
+                : 'These steps come from our reviewed safety library.'}
             </p>
-          )}
-          {!plumbersLoading && !plumbersError && plumbers.length === 0 && (
-            <p className="rounded-xl border bg-white p-4 text-sm text-gray-700">
-              No verified plumbers are listed for this area yet. Please follow the safety steps above and
-              try again later. We do not guarantee a response time.
-            </p>
-          )}
-          <ul className="space-y-3">
-            {plumbers.map((p) => (
-              <PlumberCard
-                key={p.id}
-                p={p}
-                request={request}
-                mapsLink={mapsLink}
-                isAssigned={request.assigned_plumber_id === p.id}
-                onContact={markContacted}
-              />
-            ))}
-          </ul>
-        </section>
-      )}
+          </div>
 
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+          <section className="card space-y-3">
+            <h2 className="card-title">What you reported</h2>
+            <p className="leading-relaxed">{request.description}</p>
+            <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="text-gray-500">Problem type</dt>
+                <dd>{problemName || 'Not set'}</dd>
+              </div>
+              <div>
+                <dt className="text-gray-500">Area</dt>
+                <dd>
+                  {request.areas?.name}
+                  {request.areas?.city !== request.areas?.name ? `, ${request.areas?.city}` : ''}
+                </dd>
+              </div>
+              {request.address_details && (
+                <div className="sm:col-span-2">
+                  <dt className="text-gray-500">Address details</dt>
+                  <dd>{request.address_details}</dd>
+                </div>
+              )}
+              {request.formatted_address && (
+                <div className="sm:col-span-2">
+                  <dt className="text-gray-500">Pinned location</dt>
+                  <dd>{request.formatted_address}</dd>
+                </div>
+              )}
+            </dl>
+            {mapsLink && (
+              <a href={mapsLink} target="_blank" rel="noreferrer" className="inline-block text-sm text-blue-700 underline">
+                Open pinned location in Google Maps
+              </a>
+            )}
+          </section>
+        </div>
 
-      {canCancel && (
-        <button
-          onClick={cancel}
-          disabled={busy}
-          className="rounded-xl border border-red-600 px-4 py-2 text-red-700 disabled:opacity-60"
-        >
-          {busy ? 'Cancelling…' : 'Cancel request'}
-        </button>
-      )}
-    </main>
+        <aside className="space-y-4">
+          {canPick && (
+            <section>
+              <h2 className="card-title mb-3">Plumbers you can contact</h2>
+              {plumbersLoading && <p className="text-sm text-gray-600">Looking for plumbers…</p>}
+              {plumbersError && (
+                <p className="alert-error">Could not load plumbers: {plumbersError}</p>
+              )}
+              {!plumbersLoading && !plumbersError && plumbers.length === 0 && (
+                <p className="card !p-4 text-sm leading-relaxed text-gray-700">
+                  No verified plumbers are listed for this area yet. Please follow the safety steps and
+                  try again later. We do not guarantee a response time.
+                </p>
+              )}
+              <ul className="space-y-3">
+                {plumbers.map((p) => (
+                  <PlumberCard
+                    key={p.id}
+                    p={p}
+                    request={request}
+                    mapsLink={mapsLink}
+                    isAssigned={request.assigned_plumber_id === p.id}
+                    onContact={markContacted}
+                  />
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {error && <p className="alert-error">{error}</p>}
+
+          {canCancel && (
+            <button onClick={cancel} disabled={busy} className="btn-outline-danger w-full">
+              {busy ? 'Cancelling…' : 'Cancel request'}
+            </button>
+          )}
+        </aside>
+      </div>
+    </div>
   )
 }

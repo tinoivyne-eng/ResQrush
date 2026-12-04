@@ -3,14 +3,25 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import LocationPicker from '../components/LocationPicker'
-import { statusLabel } from '../lib/status'
+import { statusChip, statusLabel } from '../lib/status'
 import { detectElectricalHazard } from '../lib/safety'
 
 const MAX_DESC = 1000
 
+function StepHead({ n, title }) {
+  return (
+    <div className="mb-5 flex items-center gap-3">
+      <span className="grid h-7 w-7 place-items-center rounded-full bg-signal text-sm font-bold text-abyss">
+        {n}
+      </span>
+      <h2 className="card-title">{title}</h2>
+    </div>
+  )
+}
+
 export default function Report() {
   const navigate = useNavigate()
-  const { user, profile, role, signOut } = useAuth()
+  const { user } = useAuth()
 
   const [areas, setAreas] = useState([])
   const [types, setTypes] = useState([])
@@ -130,128 +141,138 @@ export default function Report() {
     navigate(`/request/${data.id}`)
   }
 
-  const input = 'w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5'
-
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-5 pb-24">
-      <header className="flex items-center justify-between">
-        <Link to="/" className="font-semibold">ResQrush</Link>
-        <div className="flex items-center gap-3 text-sm">
-          <span>{profile?.full_name}{role === 'admin' ? ' (admin)' : ''}</span>
-          <button onClick={signOut} className="rounded-full border px-3 py-1.5">Log out</button>
-        </div>
-      </header>
-
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
       <div>
-        <h1 className="text-2xl font-semibold">Report a plumbing emergency</h1>
-        <p className="mt-1 text-gray-600">
+        <h1 className="font-display text-3xl font-bold">Report a plumbing emergency</h1>
+        <p className="mt-2 text-gray-600">
           Tell us what is happening and where. We cover burst pipes, leaking pipes, and blocked drains.
         </p>
-      </div>
 
-      <div className="rounded-xl border-l-4 border-red-600 bg-red-50 p-4 text-sm">
-        <b>Safety first.</b> If water is touching or near electrical sockets, switches, or equipment, stay away
-        from it and do not touch anything electrical. If anyone is in danger, move to a safe place and
-        contact your local emergency services.
-      </div>
-
-      <form onSubmit={submit} className="space-y-5">
-        <div>
-          <label className="mb-1 block font-medium" htmlFor="type">What kind of problem is it?</label>
-          <select id="type" className={input} value={form.problem_type_id} onChange={set('problem_type_id')}>
-            {types.map((t) => (
-              <option key={t.id} value={t.id}>{typeLabel(t)}</option>
-            ))}
-          </select>
+        <div className="notice mt-6 border-red-600 bg-red-50 text-red-900">
+          <b>Safety first.</b> If water is touching or near electrical sockets, switches, or equipment,
+          stay away from it and do not touch anything electrical. If anyone is in danger, move to a safe
+          place and contact your local emergency services.
         </div>
 
-        <div>
-          <label className="mb-1 block font-medium" htmlFor="desc">What happened?</label>
-          <textarea
-            id="desc"
-            className={input}
-            rows={4}
-            maxLength={MAX_DESC}
-            placeholder="Example: A pipe under the kitchen sink has burst and water is covering the floor."
-            value={form.description}
-            onChange={set('description')}
-          />
-          <p className="mt-1 text-right text-xs text-gray-500">
-            {form.description.length}/{MAX_DESC}
-          </p>
-          <p className="text-xs text-gray-500">
-            To pick the right safety steps, only this description is checked by an AI service. Your name,
-            phone number, and location are not sent to it. Please do not include personal details here.
-          </p>
-          {electricalMentioned && (
-            <p className="mt-2 rounded-xl border-l-4 border-red-600 bg-red-50 p-3 text-sm">
-              <b>You mentioned something electrical.</b> Keep away from the water and do not touch sockets,
-              switches, appliances, or the distribution board while water is near them.
-            </p>
-          )}
-        </div>
+        <form onSubmit={submit} className="mt-6 space-y-5">
+          <section className="card">
+            <StepHead n="1" title="What is happening?" />
 
-        <div>
-          <label className="mb-1 block font-medium" htmlFor="area">Your area</label>
-          <select id="area" className={input} value={form.area_id} onChange={set('area_id')}>
-            <option value="">{loadingData ? 'Loading areas…' : 'Choose your area'}</option>
-            {Object.entries(grouped).map(([province, list]) => (
-              <optgroup key={province} label={province}>
-                {list.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name === a.city ? a.name : `${a.name}, ${a.city}`}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </div>
+            <div className="space-y-5">
+              <div>
+                <label className="label" htmlFor="type">Kind of problem</label>
+                <select id="type" className="field" value={form.problem_type_id} onChange={set('problem_type_id')}>
+                  {types.map((t) => (
+                    <option key={t.id} value={t.id}>{typeLabel(t)}</option>
+                  ))}
+                </select>
+              </div>
 
-        <div>
-          <p className="mb-1 font-medium">Where is the problem?</p>
-          <LocationPicker onChange={setLocation} />
-        </div>
-
-        <div>
-          <label className="mb-1 block font-medium" htmlFor="addr">Address details (optional if you marked the map)</label>
-          <input
-            id="addr"
-            className={input}
-            placeholder="Street, house number, landmarks, gate colour…"
-            value={form.address_details}
-            onChange={set('address_details')}
-          />
-        </div>
-
-        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-
-        <button
-          disabled={busy || loadingData}
-          className="w-full rounded-xl bg-red-600 py-3 text-lg font-semibold text-white disabled:opacity-60"
-        >
-          {busy ? busyText : 'Send request'}
-        </button>
-      </form>
-
-      <section>
-        <h2 className="mb-2 text-lg font-semibold">Your recent requests</h2>
-        {myRequests.length === 0 ? (
-          <p className="text-sm text-gray-600">You have not sent any requests yet.</p>
-        ) : (
-          <ul className="divide-y rounded-xl border bg-white">
-            {myRequests.map((r) => (
-              <li key={r.id}>
-                <Link to={`/request/${r.id}`} className="block p-3 hover:bg-gray-50">
-                  <p className="truncate">{r.description}</p>
-                  <p className="text-xs text-gray-500">
-                    {statusLabel(r.status)} · {new Date(r.created_at).toLocaleString()}
+              <div>
+                <label className="label" htmlFor="desc">Describe it</label>
+                <textarea
+                  id="desc"
+                  className="field"
+                  rows={4}
+                  maxLength={MAX_DESC}
+                  placeholder="Example: A pipe under the kitchen sink has burst and water is covering the floor."
+                  value={form.description}
+                  onChange={set('description')}
+                />
+                <div className="mt-1.5 flex items-start justify-between gap-4">
+                  <p className="text-xs leading-relaxed text-gray-500">
+                    Only this description is checked by an AI service to pick the right safety steps. Your
+                    name, phone number, and location are not sent to it. Please do not include personal
+                    details.
                   </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </main>
+                  <span className="shrink-0 text-xs text-gray-500">
+                    {form.description.length}/{MAX_DESC}
+                  </span>
+                </div>
+              </div>
+
+              {electricalMentioned && (
+                <div className="notice border-red-600 bg-red-50 text-red-900">
+                  <b>You mentioned something electrical.</b> Keep away from the water and do not touch
+                  sockets, switches, appliances, or the distribution board while water is near them.
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="card">
+            <StepHead n="2" title="Where are you?" />
+
+            <div className="space-y-5">
+              <div>
+                <label className="label" htmlFor="area">Area</label>
+                <select id="area" className="field" value={form.area_id} onChange={set('area_id')}>
+                  <option value="">{loadingData ? 'Loading areas…' : 'Choose your area'}</option>
+                  {Object.entries(grouped).map(([province, list]) => (
+                    <optgroup key={province} label={province}>
+                      {list.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name === a.city ? a.name : `${a.name}, ${a.city}`}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <p className="label">Pin the problem on the map</p>
+                <LocationPicker onChange={setLocation} />
+              </div>
+
+              <div>
+                <label className="label" htmlFor="addr">
+                  Address details <span className="font-normal text-gray-500">(optional if you pinned the map)</span>
+                </label>
+                <input
+                  id="addr"
+                  className="field"
+                  placeholder="Street, house number, landmarks, gate colour…"
+                  value={form.address_details}
+                  onChange={set('address_details')}
+                />
+              </div>
+            </div>
+          </section>
+
+          {error && <p className="alert-error">{error}</p>}
+
+          <button disabled={busy || loadingData} className="btn-danger w-full !py-4 text-base">
+            {busy ? busyText : 'Send request'}
+          </button>
+        </form>
+      </div>
+
+      <aside className="lg:sticky lg:top-24 lg:self-start">
+        <section className="card">
+          <h2 className="card-title">Your recent requests</h2>
+          {myRequests.length === 0 ? (
+            <p className="mt-3 text-sm text-gray-600">You have not sent any requests yet.</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-gray-200/70">
+              {myRequests.map((r) => (
+                <li key={r.id}>
+                  <Link to={`/request/${r.id}`} className="block py-3 transition hover:opacity-80">
+                    <p className="truncate text-sm">{r.description}</p>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <span className={`chip ${statusChip(r.status)}`}>{statusLabel(r.status)}</span>
+                      <span className="text-xs text-gray-500">
+                        {new Date(r.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </aside>
+    </div>
   )
 }

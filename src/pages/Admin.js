@@ -13,6 +13,12 @@ const REQUIRED_TO_APPROVE = ['identity_checked', 'contact_checked', 'service_are
 
 const pick = (v) => (Array.isArray(v) ? v[0] : v) || null
 
+const BADGE = {
+  pending: 'bg-yellow-100 text-yellow-900',
+  approved: 'bg-green-100 text-green-900',
+  rejected: 'bg-red-100 text-red-900',
+}
+
 function PlumberReview({ plumber, onChanged }) {
   const v = pick(plumber.plumber_verifications)
   const [checks, setChecks] = useState({
@@ -82,73 +88,70 @@ function PlumberReview({ plumber, onChanged }) {
     else onChanged()
   }
 
-  const badge = {
-    pending: 'bg-yellow-100 text-yellow-900',
-    approved: 'bg-green-100 text-green-900',
-    rejected: 'bg-red-100 text-red-900',
-  }[plumber.verification_status]
-
   return (
-    <article className="space-y-3 rounded-xl border bg-white p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <article className="card space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-semibold">{plumber.business_name || '(no name)'}</h3>
-          <p className="text-sm text-gray-600">
+          <h3 className="font-display text-xl font-bold">{plumber.business_name || '(no name)'}</h3>
+          <p className="mt-1 text-sm text-gray-600">
             Account: {plumber.profiles?.full_name || 'unknown'} · Phone: {plumber.phone}
             {plumber.whatsapp ? ` · WhatsApp: ${plumber.whatsapp}` : ''}
           </p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badge}`}>
+        <span className={`chip ${BADGE[plumber.verification_status]}`}>
           {plumber.verification_status}
         </span>
       </div>
 
-      {plumber.bio && <p className="text-sm">{plumber.bio}</p>}
+      {plumber.bio && <p className="text-sm leading-relaxed">{plumber.bio}</p>}
+
       <p className="text-sm text-gray-600">
-        Serves: {areaNames || 'no areas chosen'} · Radius: {plumber.service_radius_km} km ·
-        Location: {plumber.latitude != null ? 'set' : 'not set'}
+        Serves: {areaNames || 'no areas chosen'} · Radius: {plumber.service_radius_km} km · Location:{' '}
+        {plumber.latitude != null ? 'set' : 'not set'}
       </p>
 
-      <fieldset className="space-y-1">
-        <legend className="mb-1 text-sm font-medium">What you checked</legend>
-        {CHECKS.map(([key, label]) => (
-          <label key={key} className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={checks[key]}
-              onChange={(e) => setChecks({ ...checks, [key]: e.target.checked })} />
-            {label}
-          </label>
-        ))}
+      <fieldset>
+        <legend className="label">What you checked</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {CHECKS.map(([key, label]) => (
+            <label key={key}
+              className="flex items-center gap-2.5 rounded-xl border border-gray-300/50 p-3 text-sm">
+              <input type="checkbox" checked={checks[key]}
+                onChange={(e) => setChecks({ ...checks, [key]: e.target.checked })} />
+              {label}
+            </label>
+          ))}
+        </div>
       </fieldset>
 
-      <textarea rows={2} className="w-full rounded-xl border px-3 py-2 text-sm"
-        placeholder="Evidence of plumbing experience (what you saw or were told)"
-        value={evidence} onChange={(e) => setEvidence(e.target.value)} />
-      <textarea rows={2} className="w-full rounded-xl border px-3 py-2 text-sm"
-        placeholder="Private admin notes (never shown to anyone else)"
-        value={notes} onChange={(e) => setNotes(e.target.value)} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="label">Evidence of experience</label>
+          <textarea rows={3} className="field !text-sm"
+            placeholder="What you saw or were told"
+            value={evidence} onChange={(e) => setEvidence(e.target.value)} />
+        </div>
+        <div>
+          <label className="label">Private admin notes</label>
+          <textarea rows={3} className="field !text-sm"
+            placeholder="Never shown to anyone else"
+            value={notes} onChange={(e) => setNotes(e.target.value)} />
+        </div>
+      </div>
 
-      {err && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-800">{err}</p>}
-      {msg && <p className="rounded-lg bg-green-50 p-2 text-sm text-green-800">{msg}</p>}
+      {err && <p className="alert-error">{err}</p>}
+      {msg && <p className="alert-ok">{msg}</p>}
 
       <div className="flex flex-wrap gap-2">
-        <button disabled={busy} onClick={onSave} className="rounded-xl border px-4 py-2 text-sm">
-          Save checks
-        </button>
+        <button disabled={busy} onClick={onSave} className="btn-ghost">Save checks</button>
         {plumber.verification_status !== 'approved' && (
-          <button disabled={busy} onClick={() => setStatus('approved')}
-            className="rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-            Approve
-          </button>
+          <button disabled={busy} onClick={() => setStatus('approved')} className="btn-success">Approve</button>
         )}
         {plumber.verification_status !== 'rejected' && (
-          <button disabled={busy} onClick={() => setStatus('rejected')}
-            className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-            Reject
-          </button>
+          <button disabled={busy} onClick={() => setStatus('rejected')} className="btn-outline-danger">Reject</button>
         )}
         {plumber.verification_status !== 'pending' && (
-          <button disabled={busy} onClick={() => setStatus('pending')}
-            className="rounded-xl border px-4 py-2 text-sm">
+          <button disabled={busy} onClick={() => setStatus('pending')} className="btn-ghost">
             Move back to pending
           </button>
         )}
@@ -181,18 +184,22 @@ export default function Admin() {
 
   const tab = (key, label) => (
     <button key={key} onClick={() => setFilter(key)}
-      className={`rounded-full border px-3 py-1.5 text-sm ${filter === key ? 'bg-gray-900 text-white' : 'bg-white'}`}>
+      className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+        filter === key ? 'border-signal bg-signal text-abyss' : 'border-gray-300 hover:bg-gray-100'
+      }`}>
       {label}
     </button>
   )
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 p-5 pb-24">
-      <h1 className="text-2xl font-semibold">Administrator</h1>
-      <p className="text-sm text-gray-600">
-        Only describe checks you actually completed. A plumber is shown as qualified only when you tick
-        "Qualification confirmed".
-      </p>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div>
+        <h1 className="font-display text-3xl font-bold">Plumber verification</h1>
+        <p className="mt-2 text-gray-600">
+          Only describe checks you actually completed. A plumber is shown as qualified only when you
+          tick "Qualification confirmed".
+        </p>
+      </div>
 
       <div className="flex flex-wrap gap-2">
         {tab('pending', `Pending (${count('pending')})`)}
@@ -201,21 +208,15 @@ export default function Admin() {
         {tab('all', 'All')}
       </div>
 
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {loading && <p>Loading…</p>}
-      {!loading && shown.length === 0 && (
-        <p className="text-gray-600">No plumbers in this list.</p>
-      )}
+      {error && <p className="alert-error">{error}</p>}
+      {loading && <p className="text-gray-600">Loading…</p>}
+      {!loading && shown.length === 0 && <p className="card text-gray-600">No plumbers in this list.</p>}
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         {shown.map((p) => (
-          <PlumberReview
-            key={p.id + p.verification_status}
-            plumber={p}
-            onChanged={load}
-          />
+          <PlumberReview key={p.id + p.verification_status} plumber={p} onChanged={load} />
         ))}
       </div>
-    </main>
+    </div>
   )
 }

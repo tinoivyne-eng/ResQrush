@@ -3,14 +3,114 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply font-body text-ink antialiased;
-    background-color: #eef4f6;
-    background-image:
-      linear-gradient(to right, rgba(27, 92, 255, 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(27, 92, 255, 0.06) 1px, transparent 1px);
-    background-size: 32px 32px;
+  html {
+    color-scheme: dark;
+    background-color: #07151a;
   }
-  h1, h2, h3 { @apply font-display; }
-  :focus-visible { outline: 3px solid #1b5cff; outline-offset: 3px; }
+
+  body {
+    @apply font-body antialiased;
+    min-height: 100vh;
+    color: #e4f1f4;
+    background-color: #07151a;
+    background-image:
+      radial-gradient(900px 500px at 85% -10%, rgba(90, 184, 255, 0.12), transparent 60%),
+      linear-gradient(to right, rgba(90, 184, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(90, 184, 255, 0.05) 1px, transparent 1px);
+    background-size: auto, 48px 48px, 48px 48px;
+  }
+
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+
+  ::selection {
+    background: rgba(90, 184, 255, 0.35);
+  }
+
+  :focus-visible {
+    outline: 2px solid #5ab8ff;
+    outline-offset: 3px;
+  }
+
+  input, select, textarea {
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #5ab8ff;
+    box-shadow: 0 0 0 3px rgba(90, 184, 255, 0.22);
+  }
+
+  option {
+    background-color: #0d2229;
+    color: #e4f1f4;
+  }
+
+  input[type='checkbox'] {
+    accent-color: #5ab8ff;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-gray-300/60 bg-white/70 p-5 backdrop-blur-sm sm:p-6;
+  }
+
+  .card-title {
+    @apply font-display text-lg font-bold;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-gray-300 bg-abyss/60 px-3.5 py-3 text-[15px];
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-gray-800;
+  }
+
+  .hint {
+    @apply mt-1.5 text-xs text-gray-500;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply btn bg-signal text-abyss shadow-[0_8px_24px_-10px_rgba(90,184,255,0.7)] hover:brightness-110;
+  }
+
+  .btn-danger {
+    @apply btn bg-alarm text-abyss shadow-[0_8px_24px_-10px_rgba(255,90,60,0.7)] hover:brightness-110;
+  }
+
+  .btn-success {
+    @apply btn bg-green-600 text-abyss shadow-[0_8px_24px_-10px_rgba(61,220,132,0.6)] hover:brightness-110;
+  }
+
+  .btn-ghost {
+    @apply btn border border-gray-300 text-gray-900 hover:bg-gray-100;
+  }
+
+  .btn-outline-danger {
+    @apply btn border border-red-600 text-red-700 hover:bg-red-50;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
+  }
+
+  .notice {
+    @apply rounded-xl border-l-4 p-4 text-sm leading-relaxed;
+  }
+
+  .alert-error {
+    @apply rounded-xl bg-red-50 p-3 text-sm text-red-800;
+  }
+
+  .alert-ok {
+    @apply rounded-xl bg-green-50 p-3 text-sm text-green-800;
+  }
 }

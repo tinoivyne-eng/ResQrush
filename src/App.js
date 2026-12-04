@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
-import QuickLinks from './components/QuickLinks'
+import AppLayout from './components/AppLayout'
 import Home from './pages/Home'
 import Auth from './pages/Auth'
 import Report from './pages/Report'
@@ -33,32 +33,36 @@ export default function App() {
           <Route path="/" element={<HomeRoute />} />
           <Route path="/login" element={<Auth key="login" initialMode="login" />} />
           <Route path="/signup" element={<Auth key="signup" initialMode="signup" />} />
+
           <Route
-            path="/report"
-            element={<ProtectedRoute><Report /></ProtectedRoute>}
-          />
-          <Route
-            path="/request/:id"
-            element={<ProtectedRoute><RequestDetail /></ProtectedRoute>}
-          />
-          <Route
-            path="/plumber"
-            element={<ProtectedRoute><PlumberDashboard /></ProtectedRoute>}
-          />
-          <Route
-            path="/plumber/jobs"
-            element={<ProtectedRoute><PlumberJobs /></ProtectedRoute>}
-          />
-          <Route
-            path="/admin"
-            element={<ProtectedRoute roles={['admin']}><Admin /></ProtectedRoute>}
-          />
-          <Route
-            path="/admin/safety"
-            element={<ProtectedRoute roles={['admin']}><AdminSafety /></ProtectedRoute>}
-          />
+            element={
+              <ProtectedRoute>
+                <AppLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/report" element={<Report />} />
+            <Route path="/request/:id" element={<RequestDetail />} />
+            <Route path="/plumber" element={<PlumberDashboard />} />
+            <Route path="/plumber/jobs" element={<PlumberJobs />} />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  <Admin />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/safety"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  <AdminSafety />
+                </ProtectedRoute>
+              }
+            />
+          </Route>
         </Routes>
-        <QuickLinks />
       </AuthProvider>
     </BrowserRouter>
   )

@@ -63,11 +63,9 @@ function Item({ item, types, onChanged }) {
   const reviewed = item.reviewed_at && !contentChanged
 
   return (
-    <article className="space-y-3 rounded-xl border bg-white p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-          reviewed ? 'bg-green-100 text-green-900' : 'bg-red-100 text-red-900'
-        }`}>
+    <article className="card space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className={`chip ${reviewed ? 'bg-green-100 text-green-900' : 'bg-red-100 text-red-900'}`}>
           {reviewed
             ? `Reviewed by ${item.reviewed_by} on ${new Date(item.reviewed_at).toLocaleDateString()}`
             : 'Not reviewed yet'}
@@ -79,41 +77,49 @@ function Item({ item, types, onChanged }) {
         </label>
       </div>
 
-      <input className="w-full rounded-xl border px-3 py-2 font-medium" value={f.title}
-        onChange={set('title')} placeholder="Title" />
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <select className="rounded-xl border px-3 py-2 text-sm" value={f.kind} onChange={set('kind')}>
-          <option value="general">General guidance</option>
-          <option value="electrical_hazard">Electrical hazard warning</option>
-        </select>
-        <select className="rounded-xl border px-3 py-2 text-sm" value={f.problem_type_id}
-          onChange={set('problem_type_id')} disabled={f.kind === 'electrical_hazard'}>
-          <option value="">Applies to every problem</option>
-          {types.map((t) => <option key={t.id} value={t.id}>Only for: {t.name}</option>)}
-        </select>
+      <div>
+        <label className="label">Title</label>
+        <input className="field font-semibold" value={f.title} onChange={set('title')} />
       </div>
 
-      <textarea rows={7} className="w-full rounded-xl border px-3 py-2 text-sm"
-        value={f.instructions} onChange={set('instructions')}
-        placeholder="One step per line" />
-      <p className="text-xs text-gray-500">One step per line. Keep each step short and plain.</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="label">Type</label>
+          <select className="field !text-sm" value={f.kind} onChange={set('kind')}>
+            <option value="general">General guidance</option>
+            <option value="electrical_hazard">Electrical hazard warning</option>
+          </select>
+        </div>
+        <div>
+          <label className="label">Applies to</label>
+          <select className="field !text-sm" value={f.problem_type_id}
+            onChange={set('problem_type_id')} disabled={f.kind === 'electrical_hazard'}>
+            <option value="">Every problem</option>
+            {types.map((t) => <option key={t.id} value={t.id}>Only: {t.name}</option>)}
+          </select>
+        </div>
+      </div>
 
-      <input className="w-full rounded-xl border px-3 py-2 text-sm" value={f.reviewed_by}
-        onChange={set('reviewed_by')}
-        placeholder="Reviewer's name and trade, e.g. Tendai M., licensed plumber" />
+      <div>
+        <label className="label">Steps</label>
+        <textarea rows={7} className="field !text-sm" value={f.instructions}
+          onChange={set('instructions')} placeholder="One step per line" />
+        <p className="hint">One step per line. Keep each step short and plain.</p>
+      </div>
 
-      {err && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-800">{err}</p>}
-      {msg && <p className="rounded-lg bg-green-50 p-2 text-sm text-green-800">{msg}</p>}
+      <div>
+        <label className="label">Reviewed by</label>
+        <input className="field !text-sm" value={f.reviewed_by} onChange={set('reviewed_by')}
+          placeholder="Name and trade, e.g. Tendai M., licensed plumber" />
+      </div>
+
+      {err && <p className="alert-error">{err}</p>}
+      {msg && <p className="alert-ok">{msg}</p>}
 
       <div className="flex flex-wrap gap-2">
-        <button disabled={busy} onClick={save} className="rounded-xl border px-4 py-2 text-sm">Save</button>
-        <button disabled={busy} onClick={markReviewed}
-          className="rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-          Mark as reviewed
-        </button>
-        <button disabled={busy} onClick={remove}
-          className="rounded-xl border border-red-600 px-4 py-2 text-sm text-red-700">Delete</button>
+        <button disabled={busy} onClick={save} className="btn-ghost">Save</button>
+        <button disabled={busy} onClick={markReviewed} className="btn-success">Mark as reviewed</button>
+        <button disabled={busy} onClick={remove} className="btn-outline-danger">Delete</button>
       </div>
     </article>
   )
@@ -153,28 +159,31 @@ export default function AdminSafety() {
   const unreviewed = items.filter((i) => !i.reviewed_at).length
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 p-5 pb-24">
-      <h1 className="text-2xl font-semibold">Safety guidance library</h1>
-      <p className="text-sm text-gray-600">
-        This is the only advice the app shows people. The AI can only pick from these items.
-        Have a qualified plumber or electrician review each item before launch, then record their name.
-      </p>
-      {unreviewed > 0 && (
-        <p className="rounded-xl border-l-4 border-red-600 bg-red-50 p-3 text-sm">
-          {unreviewed} item{unreviewed > 1 ? 's' : ''} not reviewed yet.
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div>
+        <h1 className="font-display text-3xl font-bold">Safety guidance library</h1>
+        <p className="mt-2 text-gray-600">
+          This is the only advice the app shows people. The AI can only pick from these items. Have a
+          qualified plumber or electrician review each item before launch, then record their name.
         </p>
-      )}
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {loading && <p>Loading…</p>}
+      </div>
 
-      <div className="space-y-4">
+      {unreviewed > 0 && (
+        <div className="notice border-red-600 bg-red-50 text-red-900">
+          {unreviewed} item{unreviewed > 1 ? 's' : ''} not reviewed yet.
+        </div>
+      )}
+      {error && <p className="alert-error">{error}</p>}
+      {loading && <p className="text-gray-600">Loading…</p>}
+
+      <div className="space-y-5">
         {items.map((i) => (
           <Item key={i.id + (i.reviewed_at || '') + i.title + i.instructions}
             item={i} types={types} onChanged={load} />
         ))}
       </div>
 
-      <button onClick={add} className="rounded-xl border px-4 py-2 text-sm">+ Add guidance</button>
-    </main>
+      <button onClick={add} className="btn-ghost">+ Add guidance</button>
+    </div>
   )
 }

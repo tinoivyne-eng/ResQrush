@@ -5,15 +5,15 @@ import LocationPicker from '../components/LocationPicker'
 
 const STATUS_BANNER = {
   pending: {
-    cls: 'border-yellow-500 bg-yellow-50',
+    cls: 'border-yellow-500 bg-yellow-50 text-yellow-900',
     text: 'Your profile is waiting for review. You will appear in plumber listings once an administrator approves it.',
   },
   approved: {
-    cls: 'border-green-600 bg-green-50',
+    cls: 'border-green-600 bg-green-50 text-green-900',
     text: 'Your profile is approved and visible to people who need a plumber in your areas.',
   },
   rejected: {
-    cls: 'border-red-600 bg-red-50',
+    cls: 'border-red-600 bg-red-50 text-red-900',
     text: 'Your profile was not approved. Contact the administrator to find out why.',
   },
 }
@@ -155,74 +155,76 @@ export default function PlumberDashboard() {
     setMessage(plumber ? 'Changes saved.' : 'Profile submitted. An administrator will review it.')
   }
 
-  if (loading) return <p className="p-6">Loading…</p>
+  if (loading) return <p className="text-gray-600">Loading…</p>
 
   const banner = plumber ? STATUS_BANNER[plumber.verification_status] : null
-  const input = 'w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5'
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-5 pb-24">
-      <div>
-        <h1 className="text-2xl font-semibold">
-          {plumber ? 'Your plumber profile' : 'Register as a plumber'}
-        </h1>
-        <p className="mt-1 text-gray-600">
-          {plumber
-            ? 'Keep your details and availability up to date.'
-            : 'Tell us about your work. Every plumber is reviewed by an administrator before appearing in listings.'}
-        </p>
-      </div>
+    <div className="mx-auto max-w-3xl">
+      <h1 className="font-display text-3xl font-bold">
+        {plumber ? 'Your plumber profile' : 'Register as a plumber'}
+      </h1>
+      <p className="mt-2 text-gray-600">
+        {plumber
+          ? 'Keep your details and availability up to date.'
+          : 'Tell us about your work. Every plumber is reviewed by an administrator before appearing in listings.'}
+      </p>
 
       {banner && (
-        <div className={`rounded-xl border-l-4 p-4 text-sm ${banner.cls}`}>
+        <div className={`notice mt-6 ${banner.cls}`}>
           <b>Status: {plumber.verification_status}.</b> {banner.text}
         </div>
       )}
 
-      <form onSubmit={save} className="space-y-5">
-        <div>
-          <label className="mb-1 block font-medium" htmlFor="bn">Name or business name</label>
-          <input id="bn" className={input} value={form.business_name} onChange={set('business_name')} />
-        </div>
+      <form onSubmit={save} className="mt-6 space-y-5">
+        <section className="card space-y-5">
+          <h2 className="card-title">Your details</h2>
 
-        <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block font-medium" htmlFor="ph">Phone</label>
-            <input id="ph" className={input} placeholder="+263 77 123 4567"
-              value={form.phone} onChange={set('phone')} />
+            <label className="label" htmlFor="bn">Name or business name</label>
+            <input id="bn" className="field" value={form.business_name} onChange={set('business_name')} />
           </div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="ph">Phone</label>
+              <input id="ph" className="field" placeholder="+263 77 123 4567"
+                value={form.phone} onChange={set('phone')} />
+            </div>
+            <div>
+              <label className="label" htmlFor="wa">WhatsApp (optional)</label>
+              <input id="wa" className="field" placeholder="Same as phone if blank"
+                value={form.whatsapp} onChange={set('whatsapp')} />
+            </div>
+          </div>
+
           <div>
-            <label className="mb-1 block font-medium" htmlFor="wa">WhatsApp (optional)</label>
-            <input id="wa" className={input} placeholder="Same as phone if blank"
-              value={form.whatsapp} onChange={set('whatsapp')} />
+            <label className="label" htmlFor="bio">About your work (optional)</label>
+            <textarea id="bio" rows={3} maxLength={500} className="field"
+              placeholder="Years of experience, the kind of jobs you do…"
+              value={form.bio} onChange={set('bio')} />
           </div>
-        </div>
 
-        <div>
-          <label className="mb-1 block font-medium" htmlFor="bio">About your work (optional)</label>
-          <textarea id="bio" rows={3} maxLength={500} className={input}
-            placeholder="Years of experience, the kind of jobs you do…"
-            value={form.bio} onChange={set('bio')} />
-        </div>
+          <div>
+            <label className="label" htmlFor="av">Availability right now</label>
+            <select id="av" className="field" value={form.availability_status} onChange={set('availability_status')}>
+              <option value="available">Available</option>
+              <option value="busy">Busy</option>
+              <option value="unavailable">Unavailable</option>
+            </select>
+          </div>
+        </section>
 
-        <div>
-          <label className="mb-1 block font-medium" htmlFor="av">Availability right now</label>
-          <select id="av" className={input} value={form.availability_status} onChange={set('availability_status')}>
-            <option value="available">Available</option>
-            <option value="busy">Busy</option>
-            <option value="unavailable">Unavailable</option>
-          </select>
-        </div>
-
-        <div>
-          <p className="mb-1 font-medium">Areas you serve</p>
-          <div className="max-h-64 space-y-3 overflow-y-auto rounded-xl border bg-white p-3">
+        <section className="card">
+          <h2 className="card-title">Areas you serve</h2>
+          <p className="hint !mt-1">{selectedAreas.length} selected</p>
+          <div className="mt-4 max-h-72 space-y-4 overflow-y-auto rounded-xl border border-gray-300/60 p-4">
             {Object.entries(grouped).map(([province, list]) => (
               <div key={province}>
-                <p className="text-sm font-semibold text-gray-700">{province}</p>
-                <div className="mt-1 grid gap-1 sm:grid-cols-2">
+                <p className="text-sm font-semibold text-signal">{province}</p>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   {list.map((a) => (
-                    <label key={a.id} className="flex items-center gap-2 text-sm">
+                    <label key={a.id} className="flex items-center gap-2.5 text-sm">
                       <input type="checkbox" checked={selectedAreas.includes(a.id)}
                         onChange={() => toggleArea(a.id)} />
                       {a.name === a.city ? a.name : `${a.name}, ${a.city}`}
@@ -232,34 +234,34 @@ export default function PlumberDashboard() {
               </div>
             ))}
           </div>
-          <p className="mt-1 text-xs text-gray-500">{selectedAreas.length} selected</p>
-        </div>
+        </section>
 
-        <div>
-          <p className="mb-1 font-medium">Where you work from</p>
-          {plumber?.latitude != null && !location && (
-            <p className="mb-1 text-sm text-green-700">A base location is saved. Tap the map to change it.</p>
-          )}
-          <LocationPicker onChange={setLocation} />
-          <p className="mt-1 text-xs text-gray-500">
-            Used to show how far you are from a customer. Only the distance is shown, not your exact position.
-          </p>
-        </div>
+        <section className="card space-y-5">
+          <h2 className="card-title">Where you work from</h2>
+          <div>
+            {plumber?.latitude != null && !location && (
+              <p className="mb-2 text-sm text-green-700">A base location is saved. Tap the map to change it.</p>
+            )}
+            <LocationPicker onChange={setLocation} />
+            <p className="hint">
+              Used to show how far you are from a customer. Only the distance is shown, not your exact position.
+            </p>
+          </div>
 
-        <div>
-          <label className="mb-1 block font-medium" htmlFor="rad">How far will you travel? (km)</label>
-          <input id="rad" type="number" min="1" max="100" className={input}
-            value={form.service_radius_km} onChange={set('service_radius_km')} />
-        </div>
+          <div className="max-w-xs">
+            <label className="label" htmlFor="rad">How far will you travel? (km)</label>
+            <input id="rad" type="number" min="1" max="100" className="field"
+              value={form.service_radius_km} onChange={set('service_radius_km')} />
+          </div>
+        </section>
 
-        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-        {message && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">{message}</p>}
+        {error && <p className="alert-error">{error}</p>}
+        {message && <p className="alert-ok">{message}</p>}
 
-        <button disabled={busy}
-          className="w-full rounded-xl bg-blue-600 py-3 font-semibold text-white disabled:opacity-60">
+        <button disabled={busy} className="btn-primary w-full !py-4 text-base">
           {busy ? 'Saving…' : plumber ? 'Save changes' : 'Submit for review'}
         </button>
       </form>
-    </main>
+    </div>
   )
 }
